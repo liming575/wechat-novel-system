@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>微信公众号小说接龙系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #ff6b6b, #4ecdc4);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border-radius: 10px;
+            background: #f8f9ff;
+            border-left: 4px solid #667eea;
+        }
+        
+        .section h2 {
+            color: #333;
+            font-size: 18px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section h2::before {
+            content: "✍️";
+            margin-right: 8px;
+        }
+        
+        .novel-content {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e1e8ed;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .novel-chapter {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .chapter-author {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+        
+        .chapter-text {
+            line-height: 1.6;
+            color: #333;
+        }
+        
+        .vote-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e1e8ed;
+        }
+        
+        .vote-option {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #f8f9ff;
+            border-radius: 8px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .vote-option:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .vote-option.selected {
+            background: #4ecdc4;
+            color: white;
+            border-color: #4ecdc4;
+        }
+        
+        .vote-option input[type="radio"] {
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+        
+        .vote-text {
+            flex: 1;
+            font-weight: 500;
+        }
+        
+        .vote-count {
+            font-size: 12px;
+            opacity: 0.7;
+            margin-left: 10px;
+        }
+        
+        .submit-section {
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .submit-btn {
+            background: linear-gradient(135deg, #ff6b6b, #4ecdc4);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0 10px;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .contribute-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e1e8ed;
+        }
+        
+        .contribute-section input, 
+        .contribute-section textarea {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .contribute-section textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: #f8f9ff;
+            border-top: 1px solid #e1e8ed;
+        }
+        
+        .status-item {
+            display: flex;
+            align-items: center;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .status-item::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            background: #4ecdc4;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .author-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-left: 5px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        
+        .empty-state::before {
+            content: "📚";
+            font-size: 48px;
+            display: block;
+            margin-bottom: 15px;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background: #4ecdc4;
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .status-bar {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📖 小说接龙计划</h1>
+            <p>多人协作，共同创作精彩故事 | 微信公众号版</p>
+        </div>
+        
+        <div class="content">
+            <!-- 小说内容展示区 -->
+            <div class="section">
+                <h2>当前故事内容</h2>
+                <div class="novel-content" id="novelContent">
+                    <div class="empty-state">
+                        还没有故事内容，快来参与创作吧！
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 投票区 -->
+            <div class="section">
+                <h2>下一个情节投票</h2>
+                <div class="vote-section">
+                    <div id="voteOptions">
+                        <div class="empty-state">
+                            暂无投票选项，等待创作者提交新的情节
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 创作投稿区 -->
+            <div class="section">
+                <h2>参与创作</h2>
+                <div class="contribute-section">
+                    <input type="text" id="authorName" placeholder="请输入您的昵称或笔名" maxlength="20">
+                    <textarea id="storyContent" placeholder="请输入您要创作的情节内容（200字以内）" maxlength="200"></textarea>
+                    <div class="submit-section">
+                        <button class="submit-btn" onclick="submitStory()">提交新情节</button>
+                        <button class="submit-btn" onclick="clearForm()">清空</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="status-bar">
+            <div class="status-item">
+                当前章节数：<span id="chapterCount">0</span>
+            </div>
+            <div class="status-item">
+                参与人数：<span id="participantCount">0</span>
+            </div>
+            <div class="status-item">
+                最后更新：<span id="lastUpdate">未开始</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // 全局变量
+        let currentNovel = {
+            chapters: [],
+            voteOptions: [],
+            participants: new Set(),
+            lastUpdate: null
+        };
+        
+        let votedOptionId = null;
+
+        // 初始化
+        function init() {
+            loadData();
+            renderNovel();
+            renderVoteOptions();
+            updateStats();
+            
+            // 显示欢迎消息
+            showNotification('欢迎来到小说接龙计划！');
+        }
+
+        // 加载数据
+        function loadData() {
+            try {
+                const saved = localStorage.getItem('wechatNovelData');
+                if (saved) {
+                    const data = JSON.parse(saved);
+                    currentNovel = {
+                        chapters: data.chapters || [],
+                        voteOptions: data.voteOptions || [],
+                        participants: new Set(data.participants || []),
+                        lastUpdate: data.lastUpdate || null
+                    };
+                }
+            } catch (error) {
+                console.error('加载数据失败:', error);
+            }
+        }
+
+        // 保存数据
+        function saveData() {
+            try {
+                const dataToSave = {
+                    chapters: currentNovel.chapters,
+                    voteOptions: currentNovel.voteOptions,
+                    participants: Array.from(currentNovel.participants),
+                    lastUpdate: currentNovel.lastUpdate
+                };
+                localStorage.setItem('wechatNovelData', JSON.stringify(dataToSave));
+            } catch (error) {
+                console.error('保存数据失败:', error);
+            }
+        }
+
+        // 渲染小说内容
+        function renderNovel() {
+            const container = document.getElementById('novelContent');
+            
+            if (currentNovel.chapters.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        还没有故事内容，快来参与创作吧！
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = currentNovel.chapters.map((chapter, index) => `
+                <div class="novel-chapter">
+                    <div class="chapter-author">
+                        第${index + 1}章 | ${chapter.author}
+                        <span class="author-badge">创作者</span>
+                    </div>
+                    <div class="chapter-text">${chapter.content}</div>
+                </div>
+            `).join('');
+        }
+
+        // 渲染投票选项
+        function renderVoteOptions() {
+            const container = document.getElementById('voteOptions');
+            
+            if (currentNovel.voteOptions.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        暂无投票选项，等待创作者提交新的情节
+                    </div>
+                `;
+                return;
+            }
+
+            const totalVotes = currentNovel.voteOptions.reduce((sum, option) => sum + option.votes, 0);
+            
+            container.innerHTML = currentNovel.voteOptions.map((option, index) => `
+                <div class="vote-option ${votedOptionId === option.id ? 'selected' : ''}" 
+                     onclick="selectVote('${option.id}')">
+                    <input type="radio" name="vote" value="${option.id}" 
+                           ${votedOptionId === option.id ? 'checked' : ''}>
+                    <div class="vote-text">${option.content}</div>
+                    <div class="vote-count">
+                        ${option.votes}票 (${totalVotes > 0 ? Math.round(option.votes / totalVotes * 100) : 0}%)
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 选择投票
+        function selectVote(optionId) {
+            if (votedOptionId) {
+                showNotification('您已经投过票了！');
+                return;
+            }
+            
+            votedOptionId = optionId;
+            const option = currentNovel.voteOptions.find(opt => opt.id === optionId);
+            if (option) {
+                option.votes++;
+            }
+            
+            saveData();
+            renderVoteOptions();
+            updateStats();
+            showNotification('投票成功！感谢您的参与！');
+        }
+
+        // 提交新情节
+        function submitStory() {
+            const authorName = document.getElementById('authorName').value.trim();
+            const storyContent = document.getElementById('storyContent').value.trim();
+            
+            if (!authorName) {
+                showNotification('请输入您的昵称或笔名！');
+                return;
+            }
+            
+            if (!storyContent) {
+                showNotification('请输入故事内容！');
+                return;
+            }
+            
+            if (storyContent.length > 200) {
+                showNotification('故事内容不能超过200字！');
+                return;
+            }
+
+            // 添加新章节
+            const newChapter = {
+                id: Date.now().toString(),
+                author: authorName,
+                content: storyContent,
+                timestamp: new Date().toISOString()
+            };
+            
+            currentNovel.chapters.push(newChapter);
+            currentNovel.participants.add(authorName);
+            currentNovel.lastUpdate = new Date().toISOString();
+
+            // 为下一个情节创建新的投票选项
+            const newVoteOptions = generateVoteOptions();
+            currentNovel.voteOptions = newVoteOptions;
+            
+            // 重置投票状态
+            votedOptionId = null;
+
+            // 保存数据
+            saveData();
+            
+            // 更新界面
+            renderNovel();
+            renderVoteOptions();
+            updateStats();
+            
+            // 清空表单
+            clearForm();
+            
+            showNotification('故事提交成功！感谢您的创作！');
+        }
+
+        // 生成投票选项
+        function generateVoteOptions() {
+            const templates = [
+                "主角遇到神秘人物",
+                "揭示一个重要秘密",
+                "发生意外突发事件",
+                "揭示更多背景故事",
+                "增加新的冲突和挑战",
+                "发现隐藏的危险",
+                "出现转机或希望",
+                "遇到强大的敌人",
+                "揭示内心的矛盾",
+                "遇到意外的盟友"
+            ];
+            
+            // 随机选择3-4个选项
+            const shuffled = templates.sort(() => 0.5 - Math.random());
+            const selected = shuffled.slice(0, Math.floor(Math.random() * 2) + 3);
+            
+            return selected.map((content, index) => ({
+                id: `option_${Date.now()}_${index}`,
+                content: content,
+                votes: 0
+            }));
+        }
+
+        // 清空表单
+        function clearForm() {
+            document.getElementById('authorName').value = '';
+            document.getElementById('storyContent').value = '';
+        }
+
+        // 更新统计信息
+        function updateStats() {
+            document.getElementById('chapterCount').textContent = currentNovel.chapters.length;
+            document.getElementById('participantCount').textContent = currentNovel.participants.size;
+            
+            if (currentNovel.lastUpdate) {
+                const updateTime = new Date(currentNovel.lastUpdate);
+                document.getElementById('lastUpdate').textContent = 
+                    updateTime.toLocaleDateString() + ' ' + updateTime.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            }
+        }
+
+        // 显示通知
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', init);
+
+        // 兼容微信内置浏览器
+        if (typeof WeixinJSBridge !== 'undefined') {
+            document.addEventListener('WeixinJSBridgeReady', init);
+        }
+    </script>
+</body>
+</html>
